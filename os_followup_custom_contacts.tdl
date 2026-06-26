@@ -1,0 +1,652 @@
+;; =============================================================
+;; OS Follow-Up: Other Contacts — v3
+;; =============================================================
+;; HOW TO LOAD:
+;;   F12 > TDL & Add-On > Specify TDL files > add THIS file path.
+;;   Remove os_followup_contacts.tdl and os_followup_contacts_v2.tdl.
+;;   Accept > restart TallyPrime > reopen company.
+;;
+;; HOW TO ENTER DATA — two ways:
+;;
+;;   A) Inside any Ledger master (e.g. Bureau Veritas Durgapur):
+;;      Open ledger > scroll to bottom > fill "More Contacts" field.
+;;      One contact per line, format:
+;;        Krishnendu (Dgp_Lab_QC) : 8789195931
+;;        Anirban Sarkar (Kol_Accounts) : 8420004583
+;;      Accept (Ctrl+A).  Done.
+;;
+;;   B) Bulk maintenance screen — see all parties at once:
+;;      Gateway of Tally > press F12 > TDL > run "OsEC Maintenance"
+;;      Or via the app once the sync works.
+;;
+;; The desktop app reads all entries during Sync and shows them in
+;; the "Other Contacts" column.
+;; =============================================================
+
+
+;; ──────────────────────────────────────────────────────────────
+;; 1.  CUSTOM UDFs — 5 Name+Phone pairs stored on each Ledger
+;;     UDF IDs: 54001-54010
+;; ──────────────────────────────────────────────────────────────
+[System: UDF]
+    OsFollowupC1Name  : String : 54001
+    OsFollowupC1Phone : String : 54002
+    OsFollowupC2Name  : String : 54003
+    OsFollowupC2Phone : String : 54004
+    OsFollowupC3Name  : String : 54005
+    OsFollowupC3Phone : String : 54006
+    OsFollowupC4Name  : String : 54007
+    OsFollowupC4Phone : String : 54008
+    OsFollowupC5Name  : String : 54009
+    OsFollowupC5Phone : String : 54010
+    OsFollowupC1Dept  : String : 54011
+    OsFollowupC1Email : String : 54012
+    OsFollowupC2Dept  : String : 54013
+    OsFollowupC2Email : String : 54014
+    OsFollowupC3Dept  : String : 54015
+    OsFollowupC3Email : String : 54016
+    OsFollowupC4Dept  : String : 54017
+    OsFollowupC4Email : String : 54018
+    OsFollowupC5Dept  : String : 54019
+    OsFollowupC5Email : String : 54020
+
+
+;; ──────────────────────────────────────────────────────────────
+;; 2.  LEDGER FORM — "Other Contacts" section at the bottom
+;;     Shows Primary Contact (read-only) then 5 editable rows.
+;;     Each row: Contact Name → Mobile Number
+;;     Leave unused rows blank. Accept with Ctrl+A.
+;; ──────────────────────────────────────────────────────────────
+
+[#Form: Ledger]
+    Add : Parts : OsLedEC Part
+
+[Part: OsLedEC Part]
+    Lines  : OsLedEC TitleLine, OsLedEC PrimaryLine, OsLedEC ColHdr, OsLedEC Row1, OsLedEC Row2, OsLedEC Row3, OsLedEC Row4, OsLedEC Row5, OsLedEC FootLine
+    Border : Thin Top
+
+;; ── Section title ────────────────────────────────────────────
+[Line: OsLedEC TitleLine]
+    Fields   : OsLedEC TitleFld
+    Space Top: 0.5
+
+[Field: OsLedEC TitleFld]
+    Use      : Name Field
+    Set      : "  Payment Follow-Up — Other Contacts"
+    Modifies : No
+    Skip     : Yes
+    Width    : 80 Characters
+
+;; ── Primary contact (read-only from Tally master) ────────────
+[Line: OsLedEC PrimaryLine]
+    Fields   : OsLedEC PrimaryPrmt, OsLedEC PrimaryFld
+
+[Field: OsLedEC PrimaryPrmt]
+    Use      : Medium Prompt Field
+    Set      : "Primary Contact"
+
+[Field: OsLedEC PrimaryFld]
+    Use      : Name Field
+    Set      : if NOT $$IsEmpty:$LedgerContact then $LedgerContact + "   " + $LedgerMobile else if NOT $$IsEmpty:$LedgerMobile then $LedgerMobile else "(not set in mailing details)"
+    Modifies : No
+    Skip     : Yes
+    Width    : 55 Characters
+
+;; ── Column header ────────────────────────────────────────────
+[Line: OsLedEC ColHdr]
+    Fields   : OsLedEC HdrSr, OsLedEC HdrName, OsLedEC HdrPhone, OsLedEC HdrDept, OsLedEC HdrEmail
+    Space Top: 0.5
+    Border   : Thin Bottom
+
+[Field: OsLedEC HdrSr]
+    Use      : Short Name Field
+    Set      : " # "
+    Width    : 4 Characters
+    Modifies : No
+    Skip     : Yes
+
+[Field: OsLedEC HdrName]
+    Use      : Name Field
+    Set      : "Contact Name"
+    Width    : 26 Characters
+    Modifies : No
+    Skip     : Yes
+
+[Field: OsLedEC HdrPhone]
+    Use      : Name Field
+    Set      : "Mobile Number"
+    Width    : 17 Characters
+    Modifies : No
+    Skip     : Yes
+
+[Field: OsLedEC HdrDept]
+    Use      : Name Field
+    Set      : "Department"
+    Width    : 17 Characters
+    Modifies : No
+    Skip     : Yes
+
+[Field: OsLedEC HdrEmail]
+    Use      : Name Field
+    Set      : "Email"
+    Width    : 23 Characters
+    Modifies : No
+    Skip     : Yes
+
+;; ── Contact rows 1-5 ─────────────────────────────────────────
+[Line: OsLedEC Row1]
+    Fields : OsLedEC Sr1, OsLedEC Name1, OsLedEC Phone1, OsLedEC Dept1, OsLedEC Email1
+
+[Field: OsLedEC Sr1]
+    Use      : Short Name Field
+    Set      : " 1 "
+    Width    : 4 Characters
+    Modifies : No
+    Skip     : Yes
+
+[Field: OsLedEC Name1]
+    Use     : Name Field
+    Storage : OsFollowupC1Name
+    Width   : 26 Characters
+
+[Field: OsLedEC Phone1]
+    Use     : Name Field
+    Storage : OsFollowupC1Phone
+    Width   : 17 Characters
+
+[Field: OsLedEC Dept1]
+    Use     : Name Field
+    Storage : OsFollowupC1Dept
+    Width   : 17 Characters
+
+[Field: OsLedEC Email1]
+    Use     : Name Field
+    Case    : Yes
+    Storage : OsFollowupC1Email
+    Width   : 23 Characters
+
+[Line: OsLedEC Row2]
+    Fields : OsLedEC Sr2, OsLedEC Name2, OsLedEC Phone2, OsLedEC Dept2, OsLedEC Email2
+
+[Field: OsLedEC Sr2]
+    Use      : Short Name Field
+    Set      : " 2 "
+    Width    : 4 Characters
+    Modifies : No
+    Skip     : Yes
+
+[Field: OsLedEC Name2]
+    Use     : Name Field
+    Storage : OsFollowupC2Name
+    Width   : 26 Characters
+
+[Field: OsLedEC Phone2]
+    Use     : Name Field
+    Storage : OsFollowupC2Phone
+    Width   : 17 Characters
+
+[Field: OsLedEC Dept2]
+    Use     : Name Field
+    Storage : OsFollowupC2Dept
+    Width   : 17 Characters
+
+[Field: OsLedEC Email2]
+    Use     : Name Field
+    Case    : Yes
+    Storage : OsFollowupC2Email
+    Width   : 23 Characters
+
+[Line: OsLedEC Row3]
+    Fields : OsLedEC Sr3, OsLedEC Name3, OsLedEC Phone3, OsLedEC Dept3, OsLedEC Email3
+
+[Field: OsLedEC Sr3]
+    Use      : Short Name Field
+    Set      : " 3 "
+    Width    : 4 Characters
+    Modifies : No
+    Skip     : Yes
+
+[Field: OsLedEC Name3]
+    Use     : Name Field
+    Storage : OsFollowupC3Name
+    Width   : 26 Characters
+
+[Field: OsLedEC Phone3]
+    Use     : Name Field
+    Storage : OsFollowupC3Phone
+    Width   : 17 Characters
+
+[Field: OsLedEC Dept3]
+    Use     : Name Field
+    Storage : OsFollowupC3Dept
+    Width   : 17 Characters
+
+[Field: OsLedEC Email3]
+    Use     : Name Field
+    Case    : Yes
+    Storage : OsFollowupC3Email
+    Width   : 23 Characters
+
+[Line: OsLedEC Row4]
+    Fields : OsLedEC Sr4, OsLedEC Name4, OsLedEC Phone4, OsLedEC Dept4, OsLedEC Email4
+
+[Field: OsLedEC Sr4]
+    Use      : Short Name Field
+    Set      : " 4 "
+    Width    : 4 Characters
+    Modifies : No
+    Skip     : Yes
+
+[Field: OsLedEC Name4]
+    Use     : Name Field
+    Storage : OsFollowupC4Name
+    Width   : 26 Characters
+
+[Field: OsLedEC Phone4]
+    Use     : Name Field
+    Storage : OsFollowupC4Phone
+    Width   : 17 Characters
+
+[Field: OsLedEC Dept4]
+    Use     : Name Field
+    Storage : OsFollowupC4Dept
+    Width   : 17 Characters
+
+[Field: OsLedEC Email4]
+    Use     : Name Field
+    Case    : Yes
+    Storage : OsFollowupC4Email
+    Width   : 23 Characters
+
+[Line: OsLedEC Row5]
+    Fields : OsLedEC Sr5, OsLedEC Name5, OsLedEC Phone5, OsLedEC Dept5, OsLedEC Email5
+
+[Field: OsLedEC Sr5]
+    Use      : Short Name Field
+    Set      : " 5 "
+    Width    : 4 Characters
+    Modifies : No
+    Skip     : Yes
+
+[Field: OsLedEC Name5]
+    Use     : Name Field
+    Storage : OsFollowupC5Name
+    Width   : 26 Characters
+
+[Field: OsLedEC Phone5]
+    Use     : Name Field
+    Storage : OsFollowupC5Phone
+    Width   : 17 Characters
+
+[Field: OsLedEC Dept5]
+    Use     : Name Field
+    Storage : OsFollowupC5Dept
+    Width   : 17 Characters
+
+[Field: OsLedEC Email5]
+    Use     : Name Field
+    Case    : Yes
+    Storage : OsFollowupC5Email
+    Width   : 23 Characters
+
+;; ── Footer hint ──────────────────────────────────────────────
+[Line: OsLedEC FootLine]
+    Fields   : OsLedEC FootFld
+    Space Top: 0.25
+
+[Field: OsLedEC FootFld]
+    Use      : Name Field
+    Set      : "  Fill Name, Mobile, Department and Email per row. Leave unused rows blank. Press Ctrl+A to save."
+    Modifies : No
+    Skip     : Yes
+    Width    : 80 Characters
+
+
+;; ──────────────────────────────────────────────────────────────
+;; 3.  BULK MAINTENANCE SCREEN
+;; ──────────────────────────────────────────────────────────────
+
+[Collection: OsEC AllDebtors]
+    Type      : Ledger
+    ChildOf   : Sundry Debtors
+    BelongsTo : Yes
+    Fetch     : Name, LedgerMobile, LedgerContact, OsFollowupC1Name, OsFollowupC1Phone, OsFollowupC1Dept, OsFollowupC1Email, OsFollowupC2Name, OsFollowupC2Phone, OsFollowupC2Dept, OsFollowupC2Email, OsFollowupC3Name, OsFollowupC3Phone, OsFollowupC3Dept, OsFollowupC3Email, OsFollowupC4Name, OsFollowupC4Phone, OsFollowupC4Dept, OsFollowupC4Email, OsFollowupC5Name, OsFollowupC5Phone, OsFollowupC5Dept, OsFollowupC5Email
+
+[Collection: OsEC AllCreditors]
+    Type      : Ledger
+    ChildOf   : Sundry Creditors
+    BelongsTo : Yes
+    Fetch     : Name, LedgerMobile, LedgerContact, OsFollowupC1Name, OsFollowupC1Phone, OsFollowupC1Dept, OsFollowupC1Email, OsFollowupC2Name, OsFollowupC2Phone, OsFollowupC2Dept, OsFollowupC2Email, OsFollowupC3Name, OsFollowupC3Phone, OsFollowupC3Dept, OsFollowupC3Email, OsFollowupC4Name, OsFollowupC4Phone, OsFollowupC4Dept, OsFollowupC4Email, OsFollowupC5Name, OsFollowupC5Phone, OsFollowupC5Dept, OsFollowupC5Email
+
+[Report: OsEC Maintenance]
+    Form  : OsEC MainForm
+    Title : "Other Contacts Maintenance  (Payment Follow-Up)"
+
+[Form: OsEC MainForm]
+    Part   : OsEC HeadPart, OsEC DebtorsPart, OsEC CreditorsPart
+    Width  : 100% Screen
+    Height : 100% Screen
+
+[Part: OsEC HeadPart]
+    Lines  : OsEC ColHeader
+
+[Line: OsEC ColHeader]
+    Fields : OsEC ColLedger, OsEC ColC1Name, OsEC ColC1Phone, OsEC ColC1Dept, OsEC ColC1Email
+    Border : Thin Bottom
+
+[Field: OsEC ColLedger]
+    Use    : Name Field
+    Set    : "Ledger / Party Name"
+    Width  : 45 Characters
+    Skip   : Yes
+
+[Field: OsEC ColC1Name]
+    Use    : Name Field
+    Set    : "Contact 1 — Name"
+    Width  : 23 Characters
+    Skip   : Yes
+
+[Field: OsEC ColC1Phone]
+    Use    : Name Field
+    Set    : "Mobile"
+    Width  : 16 Characters
+    Skip   : Yes
+
+[Field: OsEC ColC1Dept]
+    Use    : Name Field
+    Set    : "Department"
+    Width  : 16 Characters
+    Skip   : Yes
+
+[Field: OsEC ColC1Email]
+    Use    : Name Field
+    Set    : "Email"
+    Width  : 20 Characters
+    Skip   : Yes
+
+;; ── Sundry Debtors ───────────────────────────────────────────
+[Part: OsEC DebtorsPart]
+    Lines    : OsEC DebtorHeader, OsEC DebtorRow
+    Repeat   : OsEC DebtorRow : OsEC AllDebtors
+    Scrolled : Vertical
+
+[Line: OsEC DebtorHeader]
+    Fields   : OsEC SecHead1
+    Space Top: 0.5
+    Border   : Thin Bottom
+
+[Field: OsEC SecHead1]
+    Use  : Name Field
+    Set  : "Sundry Debtors"
+    Skip : Yes
+
+[Line: OsEC DebtorRow]
+    Fields : OsEC MRowLedger, OsEC MRowC1Name, OsEC MRowC1Phone, OsEC MRowC1Dept, OsEC MRowC1Email
+
+[Field: OsEC MRowLedger]
+    Use      : Name Field
+    Set      : $Name
+    Width    : 45 Characters
+    Modifies : No
+    Skip     : Yes
+
+[Field: OsEC MRowC1Name]
+    Use     : Name Field
+    Storage : OsFollowupC1Name
+    Width   : 23 Characters
+
+[Field: OsEC MRowC1Phone]
+    Use     : Name Field
+    Storage : OsFollowupC1Phone
+    Width   : 16 Characters
+
+[Field: OsEC MRowC1Dept]
+    Use     : Name Field
+    Storage : OsFollowupC1Dept
+    Width   : 16 Characters
+
+[Field: OsEC MRowC1Email]
+    Use     : Name Field
+    Case    : Yes
+    Storage : OsFollowupC1Email
+    Width   : 20 Characters
+
+;; ── Sundry Creditors ─────────────────────────────────────────
+[Part: OsEC CreditorsPart]
+    Lines    : OsEC CreditorHeader, OsEC CreditorRow
+    Repeat   : OsEC CreditorRow : OsEC AllCreditors
+    Scrolled : Vertical
+
+[Line: OsEC CreditorHeader]
+    Fields   : OsEC SecHead2
+    Space Top: 0.5
+    Border   : Thin Bottom
+
+[Field: OsEC SecHead2]
+    Use  : Name Field
+    Set  : "Sundry Creditors"
+    Skip : Yes
+
+[Line: OsEC CreditorRow]
+    Use  : OsEC DebtorRow
+
+
+;; ──────────────────────────────────────────────────────────────
+;; 4.  HTTP EXPORT REPORTS
+;;     Each ENTRY has LEDGERNAME + C1NAME/C1PHONE .. C5NAME/C5PHONE
+;;     The desktop app reads all 5 slots; empty slots are ignored.
+;; ──────────────────────────────────────────────────────────────
+
+[Collection: OsFollowupDebtorContacts]
+    Type      : Ledger
+    ChildOf   : Sundry Debtors
+    BelongsTo : Yes
+    Fetch     : Name, OsFollowupC1Name, OsFollowupC1Phone, OsFollowupC1Dept, OsFollowupC1Email, OsFollowupC2Name, OsFollowupC2Phone, OsFollowupC2Dept, OsFollowupC2Email, OsFollowupC3Name, OsFollowupC3Phone, OsFollowupC3Dept, OsFollowupC3Email, OsFollowupC4Name, OsFollowupC4Phone, OsFollowupC4Dept, OsFollowupC4Email, OsFollowupC5Name, OsFollowupC5Phone, OsFollowupC5Dept, OsFollowupC5Email
+
+[Report: OsFollowupDebtorContactRpt]
+    Form  : OsFollowupContactForm1
+
+[Form: OsFollowupContactForm1]
+    Part   : OsFollowupContactPart1
+    XMLTag : "OSFOLLOWUPMULTICONTACT"
+
+[Part: OsFollowupContactPart1]
+    Lines   : OsFollowupContactLine1
+    Repeat  : OsFollowupContactLine1 : OsFollowupDebtorContacts
+    Scrolled: Vertical
+    XMLTag  : "CONTACTS"
+
+[Line: OsFollowupContactLine1]
+    Fields : FldD1LedName, FldD1C1N, FldD1C1P, FldD1C1D, FldD1C1E, FldD1C2N, FldD1C2P, FldD1C2D, FldD1C2E, FldD1C3N, FldD1C3P, FldD1C3D, FldD1C3E, FldD1C4N, FldD1C4P, FldD1C4D, FldD1C4E, FldD1C5N, FldD1C5P, FldD1C5D, FldD1C5E
+    XMLTag : "ENTRY"
+
+[Field: FldD1LedName]
+    Set    : $Name
+    XMLTag : "LEDGERNAME"
+
+[Field: FldD1C1N]
+    Set    : $OsFollowupC1Name
+    XMLTag : "C1NAME"
+
+[Field: FldD1C1P]
+    Set    : $OsFollowupC1Phone
+    XMLTag : "C1PHONE"
+
+[Field: FldD1C1D]
+    Set    : $OsFollowupC1Dept
+    XMLTag : "C1DEPT"
+
+[Field: FldD1C1E]
+    Set    : $OsFollowupC1Email
+    XMLTag : "C1EMAIL"
+
+[Field: FldD1C2N]
+    Set    : $OsFollowupC2Name
+    XMLTag : "C2NAME"
+
+[Field: FldD1C2P]
+    Set    : $OsFollowupC2Phone
+    XMLTag : "C2PHONE"
+
+[Field: FldD1C2D]
+    Set    : $OsFollowupC2Dept
+    XMLTag : "C2DEPT"
+
+[Field: FldD1C2E]
+    Set    : $OsFollowupC2Email
+    XMLTag : "C2EMAIL"
+
+[Field: FldD1C3N]
+    Set    : $OsFollowupC3Name
+    XMLTag : "C3NAME"
+
+[Field: FldD1C3P]
+    Set    : $OsFollowupC3Phone
+    XMLTag : "C3PHONE"
+
+[Field: FldD1C3D]
+    Set    : $OsFollowupC3Dept
+    XMLTag : "C3DEPT"
+
+[Field: FldD1C3E]
+    Set    : $OsFollowupC3Email
+    XMLTag : "C3EMAIL"
+
+[Field: FldD1C4N]
+    Set    : $OsFollowupC4Name
+    XMLTag : "C4NAME"
+
+[Field: FldD1C4P]
+    Set    : $OsFollowupC4Phone
+    XMLTag : "C4PHONE"
+
+[Field: FldD1C4D]
+    Set    : $OsFollowupC4Dept
+    XMLTag : "C4DEPT"
+
+[Field: FldD1C4E]
+    Set    : $OsFollowupC4Email
+    XMLTag : "C4EMAIL"
+
+[Field: FldD1C5N]
+    Set    : $OsFollowupC5Name
+    XMLTag : "C5NAME"
+
+[Field: FldD1C5P]
+    Set    : $OsFollowupC5Phone
+    XMLTag : "C5PHONE"
+
+[Field: FldD1C5D]
+    Set    : $OsFollowupC5Dept
+    XMLTag : "C5DEPT"
+
+[Field: FldD1C5E]
+    Set    : $OsFollowupC5Email
+    XMLTag : "C5EMAIL"
+
+[Collection: OsFollowupCreditorContacts]
+    Type      : Ledger
+    ChildOf   : Sundry Creditors
+    BelongsTo : Yes
+    Fetch     : Name, OsFollowupC1Name, OsFollowupC1Phone, OsFollowupC1Dept, OsFollowupC1Email, OsFollowupC2Name, OsFollowupC2Phone, OsFollowupC2Dept, OsFollowupC2Email, OsFollowupC3Name, OsFollowupC3Phone, OsFollowupC3Dept, OsFollowupC3Email, OsFollowupC4Name, OsFollowupC4Phone, OsFollowupC4Dept, OsFollowupC4Email, OsFollowupC5Name, OsFollowupC5Phone, OsFollowupC5Dept, OsFollowupC5Email
+
+[Report: OsFollowupCreditorContactRpt]
+    Form  : OsFollowupContactForm2
+
+[Form: OsFollowupContactForm2]
+    Part   : OsFollowupContactPart2
+    XMLTag : "OSFOLLOWUPMULTICONTACT"
+
+[Part: OsFollowupContactPart2]
+    Lines   : OsFollowupContactLine2
+    Repeat  : OsFollowupContactLine2 : OsFollowupCreditorContacts
+    Scrolled: Vertical
+    XMLTag  : "CONTACTS"
+
+[Line: OsFollowupContactLine2]
+    Fields : FldD2LedName, FldD2C1N, FldD2C1P, FldD2C1D, FldD2C1E, FldD2C2N, FldD2C2P, FldD2C2D, FldD2C2E, FldD2C3N, FldD2C3P, FldD2C3D, FldD2C3E, FldD2C4N, FldD2C4P, FldD2C4D, FldD2C4E, FldD2C5N, FldD2C5P, FldD2C5D, FldD2C5E
+    XMLTag : "ENTRY"
+
+[Field: FldD2LedName]
+    Set    : $Name
+    XMLTag : "LEDGERNAME"
+
+[Field: FldD2C1N]
+    Set    : $OsFollowupC1Name
+    XMLTag : "C1NAME"
+
+[Field: FldD2C1P]
+    Set    : $OsFollowupC1Phone
+    XMLTag : "C1PHONE"
+
+[Field: FldD2C1D]
+    Set    : $OsFollowupC1Dept
+    XMLTag : "C1DEPT"
+
+[Field: FldD2C1E]
+    Set    : $OsFollowupC1Email
+    XMLTag : "C1EMAIL"
+
+[Field: FldD2C2N]
+    Set    : $OsFollowupC2Name
+    XMLTag : "C2NAME"
+
+[Field: FldD2C2P]
+    Set    : $OsFollowupC2Phone
+    XMLTag : "C2PHONE"
+
+[Field: FldD2C2D]
+    Set    : $OsFollowupC2Dept
+    XMLTag : "C2DEPT"
+
+[Field: FldD2C2E]
+    Set    : $OsFollowupC2Email
+    XMLTag : "C2EMAIL"
+
+[Field: FldD2C3N]
+    Set    : $OsFollowupC3Name
+    XMLTag : "C3NAME"
+
+[Field: FldD2C3P]
+    Set    : $OsFollowupC3Phone
+    XMLTag : "C3PHONE"
+
+[Field: FldD2C3D]
+    Set    : $OsFollowupC3Dept
+    XMLTag : "C3DEPT"
+
+[Field: FldD2C3E]
+    Set    : $OsFollowupC3Email
+    XMLTag : "C3EMAIL"
+
+[Field: FldD2C4N]
+    Set    : $OsFollowupC4Name
+    XMLTag : "C4NAME"
+
+[Field: FldD2C4P]
+    Set    : $OsFollowupC4Phone
+    XMLTag : "C4PHONE"
+
+[Field: FldD2C4D]
+    Set    : $OsFollowupC4Dept
+    XMLTag : "C4DEPT"
+
+[Field: FldD2C4E]
+    Set    : $OsFollowupC4Email
+    XMLTag : "C4EMAIL"
+
+[Field: FldD2C5N]
+    Set    : $OsFollowupC5Name
+    XMLTag : "C5NAME"
+
+[Field: FldD2C5P]
+    Set    : $OsFollowupC5Phone
+    XMLTag : "C5PHONE"
+
+[Field: FldD2C5D]
+    Set    : $OsFollowupC5Dept
+    XMLTag : "C5DEPT"
+
+[Field: FldD2C5E]
+    Set    : $OsFollowupC5Email
+    XMLTag : "C5EMAIL"

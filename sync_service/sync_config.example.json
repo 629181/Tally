@@ -1,0 +1,48 @@
+{
+    "_instructions": [
+        "Copy this file to sync_config.json and fill in your settings.",
+        "Remove all lines starting with '_' (they are comments — JSON has no real comments).",
+        "Each entry in 'companies' must match the company name exactly as shown in TallyPrime."
+    ],
+
+    "_backend_url_note": "URL of your Node.js backend server (no trailing slash). E.g. http://192.168.1.50:3000",
+    "backend_url": "http://YOUR_SERVER_IP:3000",
+
+    "_interval_note": "How often to sync, in seconds. Minimum is 30. Recommended: 300 (5 min).",
+    "sync_interval_seconds": 300,
+
+    "_log_file_note": "Path to the rolling log file. Relative paths are resolved from this folder.",
+    "log_file": "tally_sync.log",
+
+    "_log_level_note": "Logging verbosity: DEBUG | INFO | WARNING | ERROR",
+    "log_level": "INFO",
+
+    "_companies_note": [
+        "List every TallyPrime company you want to sync.",
+        "",
+        "Fields per company:",
+        "  name              — Company name, must match TallyPrime exactly (case-sensitive).",
+        "  connection_string — Tally HTTP URL, e.g. 'http://localhost:9000'.",
+        "                      Leave blank to use the default http://localhost:9000.",
+        "  custom_query      — Optional. Comma-separated list of ledger group names to include,",
+        "                      e.g. 'Sundry Debtors,Party A,Party B'.",
+        "                      Can also be a full raw TDL XML <ENVELOPE> if you have a",
+        "                      custom Tally report. Leave blank for standard behaviour.",
+        "  outstanding_type  — 'Receivables', 'Payables', or '' (blank = both)."
+    ],
+    "companies": [
+        {
+            "name": "My Company Pvt Ltd",
+            "connection_string": "http://localhost:9000",
+            "custom_query": "",
+            "outstanding_type": ""
+        },
+        {
+            "_note": "Second company example — remove this block if not needed",
+            "name": "My Other Company",
+            "connection_string": "http://localhost:9000",
+            "custom_query": "Sundry Debtors,Special Debtors",
+            "outstanding_type": "Receivables"
+        }
+    ]
+}

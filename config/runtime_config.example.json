@@ -1,0 +1,12 @@
+{
+    "app_version": "0.1.0",
+    "db_path": "D:/OSFollowUpSuiteShared/data/payment_followup.db",
+    "cloud_only": true,
+    "update_manifest_url": "https://your-domain.com/tally/update-manifest.json",
+    "update_check_enabled": true,
+    "api_base_url": "https://your-domain.com/tally-api",
+    "startup_sync_enabled": true,
+    "startup_sync_config_path": "sync_service/sync_config.json",
+    "api_start_command": "",
+    "api_start_working_dir": ""
+}

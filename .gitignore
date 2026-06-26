@@ -1,0 +1,36 @@
+# Python cache and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual/build environments
+.buildenv/
+.venv/
+venv/
+env/
+
+# Local databases and logs
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-archive-*
+*.log
+
+# Local runtime configuration
+config/runtime_config.json
+deploy/update-manifest.json
+sync_service/sync_config.json
+
+# Build and packaging output
+build/
+dist/
+release/
+*.spec.bak
+
+# Installer binaries and packaged assets
+deploy/*.exe
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

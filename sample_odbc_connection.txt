@@ -1,0 +1,9 @@
+Example direct Tally connection values
+
+1. Direct URL
+http://localhost:9000
+
+2. Port only
+9000
+
+Keep TallyPrime open and enable the server port in Tally settings.
