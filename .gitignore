@@ -21,12 +21,15 @@ env/
 config/runtime_config.json
 deploy/update-manifest.json
 sync_service/sync_config.json
+Backend/.env
 
 # Build and packaging output
 build/
 dist/
 release/
 *.spec.bak
+Backend/node_modules/
+npm-debug.log*
 
 # Installer binaries and packaged assets
 deploy/*.exe
